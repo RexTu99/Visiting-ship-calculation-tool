@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>訪船差假試算器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Microsoft JhengHei', sans-serif;
+            background: linear-gradient(135deg, #e0f2f1 0%, #80cbc4 100%);
+            padding: 10px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #00695c 0%, #00897b 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 15px;
+        }
+
+        .input-section {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #00695c;
+            margin-bottom: 10px;
+        }
+
+        .input-row {
+            margin-bottom: 10px;
+        }
+
+        .input-row label {
+            display: block;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .input-row input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .input-row input:focus {
+            outline: none;
+            border-color: #00897b;
+        }
+
+        .calc-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #1976D2 0%, #2196F3 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 10px rgba(33,150,243,0.4);
+        }
+
+        .calc-btn:active {
+            transform: scale(0.98);
+        }
+
+        .results {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #2196F3;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .result-row {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .result-title {
+            font-size: 11px;
+            color: #666;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .result-value {
+            font-size: 16px;
+            font-weight: bold;
+            color: #1976D2;
+        }
+
+        .result-value.large {
+            font-size: 20px;
+        }
+
+        .result-value.orange {
+            color: #F57C00;
+        }
+
+        .result-value.purple {
+            color: #7B1FA2;
+        }
+
+        .result-value.green {
+            color: #2E7D32;
+        }
+
+        .result-value.gray {
+            color: #9e9e9e;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .alert {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-text {
+            font-size: 13px;
+            color: #856404;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>訪船差假試算器</h1>
+        </div>
+
+        <div class="content">
+            <!-- 登輪時間 -->
+            <div class="input-section">
+                <div class="section-title">🚢 登輪日期與時間 <span id="boardDisplay" style="margin-left: 10px; font-size: 14px; color: #00897b;"></span></div>
+                <div class="input-row">
+                    <label>選擇日期</label>
+                    <input type="date" id="boardDate" onchange="updateDisplay()">
+                </div>
+                <div class="input-row">
+                    <label>時間 (24H)</label>
+                    <input type="time" id="boardTime" value="08:30" onchange="updateDisplay()">
+                </div>
+            </div>
+
+            <!-- 離船時間 -->
+            <div class="input-section">
+                <div class="section-title">⚓ 離船日期與時間 <span id="offDisplay" style="margin-left: 10px; font-size: 14px; color: #00897b;"></span></div>
+                <div class="input-row">
+                    <label>選擇日期</label>
+                    <input type="date" id="offDate" onchange="updateDisplay()">
+                </div>
+                <div class="input-row">
+                    <label>時間 (24H)</label>
+                    <input type="time" id="offTime" value="17:30" onchange="updateDisplay()">
+                </div>
+            </div>
+
+            <!-- 計算按鈕 -->
+            <button class="calc-btn" onclick="calculate()">🔍 開始計算</button>
+
+            <!-- 結果區域 -->
+            <div class="results" id="results">
+                <div class="grid-2" style="margin-bottom: 10px;">
+                    <div class="result-row">
+                        <div class="result-title">總計</div>
+                        <div class="result-value large" id="resDuration">-</div>
+                    </div>
+                    <div class="result-row" style="background: linear-gradient(135deg, #1976D2 0%, #2196F3 100%);">
+                        <div class="result-title" style="color: white; opacity: 0.9;">工作時間</div>
+                        <div class="result-value large" style="color: white;" id="resWorkDuration">-</div>
+                    </div>
+                </div>
+
+                <div class="result-row">
+                    <div class="result-title">日期狀態</div>
+                    <div id="statusPrev" class="status-badge">-</div>
+                    <div id="statusToday" class="status-badge">-</div>
+                </div>
+
+                <div class="alert" id="sundayNotice">
+                    <div class="alert-text">⚠️ 週日例假需申請調班</div>
+                </div>
+
+                <div class="result-row">
+                    <div class="result-title">出發請假規則</div>
+                    <div class="result-value" id="resStart">-</div>
+                </div>
+
+                <div class="result-row">
+                    <div class="result-title">住宿狀態</div>
+                    <div class="grid-2">
+                        <div>
+                            <div style="font-size: 11px; color: #999; margin-bottom: 3px;">前晚住宿</div>
+                            <div class="result-value" id="resStayPre">-</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 11px; color: #999; margin-bottom: 3px;">離船住宿</div>
+                            <div class="result-value" id="resStayPost">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="result-row">
+                    <div class="result-title">加班申請資格</div>
+                    <div class="result-value purple" id="resOT">-</div>
+                </div>
+
+                <div class="result-row">
+                    <div class="result-title">次日規定</div>
+                    <div class="result-value orange" id="resNext">-</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var HOLIDAYS = {
+            '2026-01-01': '元旦', '2026-01-02': '元旦補假', '2026-01-03': '元旦補假',
+            '2026-01-16': '除夕前一日', '2026-01-17': '除夕', 
+            '2026-01-18': '春節', '2026-01-19': '春節', '2026-01-20': '春節',
+            '2026-01-21': '春節', '2026-01-22': '春節', '2026-01-23': '春節補假',
+            '2026-02-27': '二二八前一日', '2026-02-28': '和平紀念日',
+            '2026-04-03': '兒童節', '2026-04-04': '清明節', '2026-04-06': '清明節補假',
+            '2026-05-01': '勞動節', '2026-06-19': '端午節',
+            '2026-09-28': '中秋節補假', '2026-10-05': '中秋節',
+            '2026-10-09': '國慶日前一日', '2026-10-10': '國慶日'
+        };
+
+        var WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
+
+        function updateDisplay() {
+            var bd = document.getElementById('boardDate').value;
+            var bt = document.getElementById('boardTime').value;
+            var od = document.getElementById('offDate').value;
+            var ot = document.getElementById('offTime').value;
+            
+            if (bd && bt) {
+                var parts = bd.split('-');
+                var d = new Date(parts[0], parts[1] - 1, parts[2]);
+                var weekday = WEEKDAYS[d.getDay()];
+                var displayText = bd.replace(/-/g, '/') + '(' + weekday + ') ' + bt;
+                document.getElementById('boardDisplay').textContent = displayText;
+            }
+            
+            if (od && ot) {
+                var parts2 = od.split('-');
+                var d2 = new Date(parts2[0], parts2[1] - 1, parts2[2]);
+                var weekday2 = WEEKDAYS[d2.getDay()];
+                var displayText2 = od.replace(/-/g, '/') + '(' + weekday2 + ') ' + ot;
+                document.getElementById('offDisplay').textContent = displayText2;
+            }
+        }
+
+        function getDayInfo(dateStr) {
+            var parts = dateStr.split('-');
+            var d = new Date(parts[0], parts[1] - 1, parts[2]);
+            var dow = d.getDay();
+            var isSun = dow === 0;
+            var isSat = dow === 6;
+            var isHol = dateStr in HOLIDAYS;
+            var isOff = isSun || isSat || isHol;
+            
+            var label = '工作日';
+            var color = 'background:#e0e0e0;color:#616161;';
+            var icon = '📅';
+            
+            if (isHol) {
+                label = HOLIDAYS[dateStr];
+                color = 'background:#ffebee;color:#c62828;';
+                icon = '🎊';
+            } else if (isSun) {
+                label = '週日例假';
+                color = 'background:#ffebee;color:#c62828;';
+                icon = '🌅';
+            } else if (isSat) {
+                label = '週六休息日';
+                color = 'background:#fff3e0;color:#e65100;';
+                icon = '🏖️';
+            }
+            
+            return { isOff: isOff, isSun: isSun, label: label, color: color, icon: icon };
+        }
+
+        function addDays(dateStr, days) {
+            var parts = dateStr.split('-');
+            var d = new Date(parts[0], parts[1] - 1, parts[2]);
+            d.setDate(d.getDate() + days);
+            var y = d.getFullYear();
+            var m = d.getMonth() + 1;
+            var day = d.getDate();
+            return y + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
+        }
+
+        function calculate() {
+            var bd = document.getElementById('boardDate').value;
+            var bt = document.getElementById('boardTime').value;
+            var od = document.getElementById('offDate').value;
+            var ot = document.getElementById('offTime').value;
+            
+            if (!bd || !bt || !od || !ot) {
+                alert('請填寫完整的日期和時間！');
+                return;
+            }
+
+            var prevDate = addDays(bd, -1);
+            var prevInfo = getDayInfo(prevDate);
+            var todayInfo = getDayInfo(bd);
+
+            document.getElementById('statusPrev').innerHTML = prevInfo.icon + ' 前日: ' + prevInfo.label;
+            document.getElementById('statusPrev').setAttribute('style', prevInfo.color);
+            document.getElementById('statusToday').innerHTML = todayInfo.icon + ' 當日: ' + todayInfo.label;
+            document.getElementById('statusToday').setAttribute('style', todayInfo.color);
+
+            var sunNotice = document.getElementById('sundayNotice');
+            if (todayInfo.isSun) {
+                sunNotice.classList.add('show');
+            } else {
+                sunNotice.classList.remove('show');
+            }
+
+            var bParts = bt.split(':');
+            var oParts = ot.split(':');
+            var bMin = parseInt(bParts[0]) * 60 + parseInt(bParts[1]);
+            var oMin = parseInt(oParts[0]) * 60 + parseInt(oParts[1]);
+
+            var start = new Date(bd + 'T' + bt + ':00');
+            var end = new Date(od + 'T' + ot + ':00');
+            
+            var diff = end - start;
+            if (diff < 0) {
+                alert('離船時間不能早於登輪時間！');
+                return;
+            }
+
+            var hours = diff / 3600000;
+            
+            // 用餐扣除 - 精確計算午餐和晚餐時段重疊
+            // 午餐: 12:30-13:30 (1H), 晚餐: 17:30-18:00 (0.5H)
+            var mealDeduct = 0;
+            
+            // 定義用餐時段（分鐘數）
+            var lunchStart = 12 * 60 + 30;  // 12:30 = 750分
+            var lunchEnd = 13 * 60 + 30;    // 13:30 = 810分
+            var dinnerStart = 17 * 60 + 30; // 17:30 = 1050分
+            var dinnerEnd = 18 * 60 + 0;    // 18:00 = 1080分
+            
+            // 遍歷每一天計算用餐扣除
+            var currentDate = new Date(bd + 'T00:00:00');
+            var endDate = new Date(od + 'T00:00:00');
+            
+            while (currentDate <= endDate) {
+                var dateStr = currentDate.toISOString().split('T')[0];
+                
+                // 計算當日的工作起始和結束時間（分鐘數）
+                var dayStart = 0;
+                var dayEnd = 24 * 60;
+                
+                if (dateStr === bd) {
+                    dayStart = bMin;
+                }
+                if (dateStr === od) {
+                    dayEnd = oMin;
+                }
+                
+                // 檢查午餐時段重疊
+                if (dayStart < lunchEnd && dayEnd > lunchStart) {
+                    var overlapStart = Math.max(dayStart, lunchStart);
+                    var overlapEnd = Math.min(dayEnd, lunchEnd);
+                    if (overlapEnd > overlapStart) {
+                        mealDeduct += (overlapEnd - overlapStart) / 60;
+                    }
+                }
+                
+                // 檢查晚餐時段重疊
+                if (dayStart < dinnerEnd && dayEnd > dinnerStart) {
+                    var overlapStart = Math.max(dayStart, dinnerStart);
+                    var overlapEnd = Math.min(dayEnd, dinnerEnd);
+                    if (overlapEnd > overlapStart) {
+                        mealDeduct += (overlapEnd - overlapStart) / 60;
+                    }
+                }
+                
+                currentDate.setDate(currentDate.getDate() + 1);
+            }
+            
+            var work = Math.max(0, hours - mealDeduct);
+            
+            document.getElementById('resDuration').textContent = hours.toFixed(1) + ' 小時';
+            document.getElementById('resWorkDuration').textContent = work.toFixed(1) + ' 小時';
+
+            // 出發請假
+            var rule = bMin <= 480 ? '前日 13:30 起假' : 
+                      bMin <= 720 ? '前日 17:30 起假' : '依當日出發時間請假';
+            document.getElementById('resStart').textContent = rule;
+
+            // 前晚住宿
+            var preEl = document.getElementById('resStayPre');
+            if (bMin <= 720) {
+                preEl.textContent = '✓ 可申請';
+                preEl.className = 'result-value green';
+            } else {
+                preEl.textContent = '✗ 不可';
+                preEl.className = 'result-value gray';
+            }
+
+            // 離船住宿與次日
+            var postEl = document.getElementById('resStayPost');
+            var nextDate = addDays(od, 1);
+            var nextInfo = getDayInfo(nextDate);
+            var nrule = '';
+            
+            if (oMin >= 481 && oMin <= 1200) {
+                postEl.textContent = '✗ 不可';
+                postEl.className = 'result-value gray';
+                nrule = nextInfo.isOff ? '不須到班' : '翌日 08:30 正常到班';
+            } else {
+                postEl.textContent = '✓ 可申請';
+                postEl.className = 'result-value green';
+                if (oMin <= 480) {
+                    nrule = nextInfo.isOff ? '不須到班' : '當日全日休息 / 翌日 08:30 上班';
+                } else {
+                    nrule = nextInfo.isOff ? '不須到班' : '翌日 13:30 到班 / 可報住宿';
+                }
+            }
+            document.getElementById('resNext').textContent = nrule;
+
+            // 加班資格
+            var otText = (work > 8 || todayInfo.isOff) ? 
+                '✓ 符合 (得申請國內公務加班)' : '✗ 未達加班門檻';
+            document.getElementById('resOT').textContent = otText;
+
+            document.getElementById('results').classList.add('show');
+        }
+
+        // 初始化日期
+        window.onload = function() {
+            var today = new Date();
+            var y = today.getFullYear();
+            var m = today.getMonth() + 1;
+            var d = today.getDate();
+            var todayStr = y + '-' + (m < 10 ? '0' + m : m) + '-' + (d < 10 ? '0' + d : d);
+            
+            document.getElementById('boardDate').value = todayStr;
+            document.getElementById('offDate').value = todayStr;
+            
+            updateDisplay();
+        };
+    </script>
+</body>
+</html>
