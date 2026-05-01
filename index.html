@@ -481,8 +481,13 @@
             var postEl = document.getElementById('resStayPost');
             var nextDate = addDays(od, 1);
             var nextInfo = getDayInfo(nextDate);
+            var offDayInfo = getDayInfo(od);
             var nrule = '';
-            
+
+            // 08:01-20:00 (oMin 481-1200) → 不可離船住宿,翌日 08:30 正常到班
+            // 04:01-08:00 (oMin 241-480) → 可離船住宿,當日全日休息 / 翌日 08:30 上班
+            // 00:00-04:00 (oMin 0-240)   → 可離船住宿,當日 13:30 到班 (上午休息)
+            // 20:01-23:59 (oMin 1201+)   → 可離船住宿,翌日 13:30 到班 (上午休息)
             if (oMin >= 481 && oMin <= 1200) {
                 postEl.textContent = '✗ 不可';
                 postEl.className = 'result-value gray';
@@ -490,8 +495,10 @@
             } else {
                 postEl.textContent = '✓ 可申請';
                 postEl.className = 'result-value green';
-                if (oMin <= 480) {
+                if (oMin >= 241 && oMin <= 480) {
                     nrule = nextInfo.isOff ? '不須到班' : '當日全日休息 / 翌日 08:30 上班';
+                } else if (oMin <= 240) {
+                    nrule = offDayInfo.isOff ? '不須到班' : '當日 13:30 到班 / 可報住宿';
                 } else {
                     nrule = nextInfo.isOff ? '不須到班' : '翌日 13:30 到班 / 可報住宿';
                 }
